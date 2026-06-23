@@ -12,7 +12,7 @@
 use soroban_sdk::{testutils::{Address as _, Ledger as _}, Address, Env, String};
 
 use crate::{GovernanceContract, GovernanceContractClient};
-use crate::types::{ProposalState, Vote};
+use crate::types::{ProposalState, QuorumMode, Vote};
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -55,6 +55,7 @@ fn make_proposal(s: &Setup) -> u64 {
         &String::from_str(&s.env, "Integration proposal"),
         &String::from_str(&s.env, "End-to-end lifecycle test"),
         &100_i128,  // quorum
+        &QuorumMode::Absolute,
         &3600_u64,  // duration (1 hour)
     )
 }

@@ -14,7 +14,7 @@
 
 use soroban_sdk::{testutils::Address as _, Address, Env, String, Vec};
 use crate::{GovernanceContract, GovernanceContractClient};
-use crate::types::Vote;
+use crate::types::{QuorumMode, Vote};
 use crate::{GovernanceContract, GovernanceContractClient};
 use soroban_sdk::{testutils::Address as _, Address, Env, String};
 
@@ -62,6 +62,7 @@ pub fn create_test_proposal(t: &TestEnv, proposer: &Address) -> u64 {
         &String::from_str(&t.env, "Test proposal"),
         &String::from_str(&t.env, "Test description"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     )

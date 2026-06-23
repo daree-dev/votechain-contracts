@@ -86,6 +86,7 @@ fn test_ttl_configuration_storage() {
         &0_u64,
         &0_u64,
         &0_i128,
+        &QuorumMode::Absolute,
         &0,
     );
     assert!(result.is_ok(), "Initialize with default TTL should succeed");
@@ -110,6 +111,7 @@ fn test_ttl_configuration_storage() {
         &0_u64,
         &0_u64,
         &0_i128,
+        &QuorumMode::Absolute,
         &268_800,
     );
     assert!(result.is_ok(), "Initialize with custom TTL should succeed");
@@ -134,6 +136,7 @@ fn test_proposal_ttl_bump_on_create() {
         &String::from_str(&env, "TTL Test Proposal"),
         &String::from_str(&env, "This proposal tests TTL bumping"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -165,6 +168,7 @@ fn test_vote_record_ttl_bump_on_cast() {
         &String::from_str(&env, "Vote Test"),
         &String::from_str(&env, "Testing vote TTL"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -202,6 +206,7 @@ fn test_voter_snapshot_ttl_bump_on_vote() {
         &String::from_str(&env, "Snapshot Test"),
         &String::from_str(&env, "Testing snapshot TTL"),
         &500_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -235,6 +240,7 @@ fn test_proposal_amendment_ttl_bump() {
         &String::from_str(&env, "Original Title"),
         &String::from_str(&env, "Original description"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -281,6 +287,7 @@ fn test_multiple_votes_on_proposal_bump_ttl_repeatedly() {
         &String::from_str(&env, "Multi-Vote Test"),
         &String::from_str(&env, "Testing repeated TTL bumps"),
         &500_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -322,6 +329,7 @@ fn test_proposal_lifecycle_with_ttl_bumping() {
         &String::from_str(&env, "Lifecycle Test"),
         &String::from_str(&env, "Testing full lifecycle with TTL"),
         &400_000_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -370,6 +378,7 @@ fn test_last_proposal_timestamp_ttl_bump() {
         &String::from_str(&env, "First Proposal"),
         &String::from_str(&env, "First"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -383,6 +392,7 @@ fn test_last_proposal_timestamp_ttl_bump() {
         &String::from_str(&env, "Second Proposal"),
         &String::from_str(&env, "Second"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -415,6 +425,7 @@ fn test_read_only_operations_no_unnecessary_bumps() {
         &String::from_str(&env, "Read Test"),
         &String::from_str(&env, "Testing read ops"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -464,6 +475,7 @@ fn test_default_ttl_configuration() {
         &0_u64,
         &0_u64,
         &0_i128,
+        &QuorumMode::Absolute,
         &0, // Use default
     );
 
@@ -477,6 +489,7 @@ fn test_default_ttl_configuration() {
         &String::from_str(&env, "Default TTL Test"),
         &String::from_str(&env, "Testing default TTL"),
         &100_i128,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );

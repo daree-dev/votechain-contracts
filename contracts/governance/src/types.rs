@@ -91,6 +91,8 @@ pub enum ContractError {
     ProposalAmendmentNotAllowed = 35,
     /// 36 – Only the original proposer may amend the proposal
     NotProposalOwner = 36,
+    /// 37 – Percentage quorum must be between 1 and 100 inclusive
+    InvalidQuorumPercentage = 37,
 }
 
 /// Lifecycle state of the governance contract itself.
@@ -124,6 +126,18 @@ pub enum Vote {
     Abstain,
 }
 
+/// Controls how the quorum threshold is interpreted.
+///
+/// - `Absolute`: `quorum` is an exact token count (existing behaviour).
+/// - `Percentage`: `quorum` is a percentage (1–100) of total token supply,
+///   evaluated at finalisation against the live supply.
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub enum QuorumMode {
+    Absolute,
+    Percentage,
+}
+
 #[contracttype]
 #[derive(Clone, Debug, PartialEq)]
 pub struct Translation {
@@ -142,6 +156,9 @@ pub struct Proposal {
     pub votes_no: i128,
     pub votes_abstain: i128,
     pub quorum: i128, // minimum total votes required to pass
+    /// How `quorum` is interpreted: as an absolute token count or as a
+    /// percentage (1–100) of total supply evaluated at finalisation.
+    pub quorum_mode: QuorumMode,
     pub start_time: u64,
     pub end_time: u64,
     pub state: ProposalState,

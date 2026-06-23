@@ -13,7 +13,7 @@
 
 use soroban_sdk::{testutils::Address as _, Address, Env, String};
 use crate::{GovernanceContract, GovernanceContractClient};
-use crate::types::{ProposalState, Vote};
+use crate::types::{ProposalState, QuorumMode, Vote};
 
 fn setup_token(env: &Env, admin: &Address) -> Address {
     let id = env.register(votechain_token::TokenContract, ());
@@ -25,7 +25,7 @@ fn setup_token(env: &Env, admin: &Address) -> Address {
 fn new_gov(env: &Env, admin: &Address, token_id: &Address) -> GovernanceContractClient<'static> {
     let id = env.register(GovernanceContract, ());
     let client = GovernanceContractClient::new(env, &id);
-    client.initialize(admin, token_id, &0_i128, &0_u64);
+    client.initialize(admin, token_id, &0_i128, &0_u64, &60_u64, &2_592_000_u64, &false, &0_u64, &0_u64);
     client
 }
 
@@ -43,7 +43,7 @@ fn test_load_1000_proposals() {
     let desc = String::from_str(&env, "desc");
 
     for i in 1u64..=1_000 {
-        let id = client.create_proposal(&proposer, &title, &desc, &1, &3600);
+        let id = client.create_proposal(&proposer, &title, &desc, &1, &QuorumMode::Absolute, &3600, &soroban_sdk::Vec::new(&env));
         assert_eq!(id, i);
     }
 
@@ -69,7 +69,9 @@ fn test_load_10000_votes() {
         &String::from_str(&env, "High-volume vote"),
         &String::from_str(&env, "desc"),
         &1,
+        &QuorumMode::Absolute,
         &3600,
+        &soroban_sdk::Vec::new(&env),
     );
 
     let weight: i128 = 1;
@@ -104,7 +106,9 @@ fn test_load_10000_votes_mixed() {
         &String::from_str(&env, "Mixed load"),
         &String::from_str(&env, "desc"),
         &1,
+        &QuorumMode::Absolute,
         &3600,
+        &soroban_sdk::Vec::new(&env),
     );
 
     let n: u64 = 10_000;

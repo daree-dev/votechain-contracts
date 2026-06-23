@@ -44,7 +44,7 @@ use storage::{
     set_admin_transfer_expiry, get_admin_transfer_expiry,
     set_pause_reason, set_persistent_storage_ttl, get_persistent_storage_ttl,
 };
-use types::{ContractError, ContractState, DataKey, GovernanceConfig, Proposal, ProposalState, Vote, VoteRecord};
+use types::{ContractError, ContractState, DataKey, GovernanceConfig, Proposal, ProposalState, QuorumMode, Vote, VoteRecord};
 
 const MAX_TITLE_LEN: u32 = 128;
 const MAX_DESC_LEN: u32 = 1024;
@@ -317,6 +317,7 @@ impl GovernanceContract {
         title: String,
         description: String,
         quorum: i128,
+        quorum_mode: QuorumMode,
         duration: u64,
         tags: Vec<String>,
     ) -> Result<u64, ContractError> {
@@ -351,10 +352,26 @@ impl GovernanceContract {
             }
         }
 
-        // Quorum: > 0
-        if quorum <= 0 {
-            return Err(ContractError::InvalidQuorum);
+        // Quorum validation depends on mode.
+        match quorum_mode {
+            QuorumMode::Absolute => {
+                if quorum <= 0 {
+                    return Err(ContractError::InvalidQuorum);
+                }
+                // Absolute quorum must not exceed total token supply
+                let supply = TokenSupplyClient::new(&env, &get_voting_token(&env)?).total_supply();
+                if quorum > supply {
+                    return Err(ContractError::QuorumExceedsSupply);
+                }
+            }
+            QuorumMode::Percentage => {
+                // Percentage must be in [1, 100]
+                if quorum < 1 || quorum > 100 {
+                    return Err(ContractError::InvalidQuorumPercentage);
+                }
+            }
         }
+
         // Duration: zero is explicitly rejected before the range check so callers
         // receive InvalidDuration (not InvalidDurationRange) for the zero case.
         if duration == 0 {
@@ -368,12 +385,6 @@ impl GovernanceContract {
         }
 
         let token_client = token::Client::new(&env, &get_voting_token(&env)?);
-
-        // Quorum must not exceed total token supply
-        let supply = TokenSupplyClient::new(&env, &get_voting_token(&env)?).total_supply();
-        if quorum > supply {
-            return Err(ContractError::QuorumExceedsSupply);
-        }
 
         let min_balance = get_min_proposal_balance(&env);
         if min_balance > 0 {
@@ -412,6 +423,7 @@ impl GovernanceContract {
             votes_no: 0,
             votes_abstain: 0,
             quorum,
+            quorum_mode,
             start_time,
             end_time: start_time + duration,
             state: ProposalState::Active,
@@ -647,7 +659,15 @@ impl GovernanceContract {
         }
 
         let total = proposal.votes_yes + proposal.votes_no + proposal.votes_abstain;
-        if total >= proposal.quorum && proposal.votes_yes > proposal.votes_no {
+        let effective_quorum = match proposal.quorum_mode {
+            QuorumMode::Absolute => proposal.quorum,
+            QuorumMode::Percentage => {
+                let supply = TokenSupplyClient::new(&env, &get_voting_token(&env)?).total_supply();
+                // quorum is 1-100; compute percentage of current supply
+                proposal.quorum * supply / 100
+            }
+        };
+        if total >= effective_quorum && proposal.votes_yes > proposal.votes_no {
             let timelock = get_timelock_duration(&env);
             proposal.execute_after = now + timelock;
             proposal.state = ProposalState::Passed;

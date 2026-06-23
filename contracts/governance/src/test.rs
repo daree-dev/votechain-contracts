@@ -58,6 +58,7 @@ fn setup_passed_proposal(env: &Env, client: &GovernanceContractClient, admin: &A
         &String::from_str(env, "Prop"),
         &String::from_str(env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(env),
     );
@@ -77,6 +78,7 @@ fn setup_active_proposal(env: &Env, client: &GovernanceContractClient, admin: &A
         &String::from_str(env, "Prop"),
         &String::from_str(env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(env),
     )
@@ -115,6 +117,7 @@ fn test_initialize() {
         &String::from_str(&env, "Init test"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -204,7 +207,10 @@ fn test_execute_proposal_requires_multisig_threshold() {
         &String::from_str(&env, "Execute threshold"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
 
     client.cast_vote(&proposer, &proposal_id, &Vote::Yes);
@@ -263,7 +269,10 @@ fn test_amend_proposal_before_voting_starts() {
         &String::from_str(&env, "Original title"),
         &String::from_str(&env, "Original desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
 
     client.amend_proposal(
@@ -304,7 +313,10 @@ fn test_amend_proposal_after_voting_starts_reverts() {
         &String::from_str(&env, "Original title"),
         &String::from_str(&env, "Original desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     env.ledger().with_mut(|l| l.timestamp += 60);
 
@@ -342,7 +354,10 @@ fn test_amend_proposal_by_non_proposer_reverts() {
         &String::from_str(&env, "Original title"),
         &String::from_str(&env, "Original desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
 
     let other = Address::generate(&env);
@@ -400,7 +415,10 @@ fn test_veto_threshold_rejects_proposal_immediately() {
         &String::from_str(&env, "Veto proposal"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
 
     let voter = Address::generate(&env);
@@ -424,6 +442,7 @@ fn test_finalise_rejected_below_quorum() {
         &String::from_str(&t.env, "B"),
         &String::from_str(&t.env, "desc"),
         &9_999_999,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -483,7 +502,10 @@ fn test_finalise_passed_proposal_records_execute_after_with_timelock() {
         &String::from_str(&env, "Timelock test"),
         &String::from_str(&env, "Ensure execute_after is stored"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     client.cast_vote(&proposer, &id, &Vote::Yes);
     env.ledger().with_mut(|l| l.timestamp += 3601);
@@ -522,7 +544,10 @@ fn test_execute_reverts_before_timelock_expires() {
         &String::from_str(&env, "Timelock execute test"),
         &String::from_str(&env, "Execute should wait"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     client.cast_vote(&proposer, &id, &Vote::Yes);
     env.ledger().with_mut(|l| l.timestamp += 3601);
@@ -628,6 +653,7 @@ fn test_finalise_one_does_not_affect_others() {
         &String::from_str(&t.env, "P2"),
         &String::from_str(&t.env, "d"),
         &1,
+        &QuorumMode::Absolute,
         &7200,
         &Vec::new(&t.env),
     );
@@ -656,9 +682,9 @@ fn test_proposals_at_different_lifecycle_stages() {
     let t = setup_env();
     let voter = Address::generate(&t.env);
 
-    let active_id    = t.client.create_proposal(&voter, &String::from_str(&t.env, "Active"),   &String::from_str(&t.env, "d"), &1,         &7200, &Vec::new(&t.env));
+    let active_id    = t.client.create_proposal(&voter, &String::from_str(&t.env, "Active"),   &String::from_str(&t.env, "d"), &1,         &QuorumMode::Absolute, &7200, &Vec::new(&t.env));
     let passed_id    = create_test_proposal(&t, &voter);
-    let rejected_id  = t.client.create_proposal(&voter, &String::from_str(&t.env, "Rejected"), &String::from_str(&t.env, "d"), &9_999_999, &3600, &Vec::new(&t.env));
+    let rejected_id  = t.client.create_proposal(&voter, &String::from_str(&t.env, "Rejected"), &String::from_str(&t.env, "d"), &9_999_999, &QuorumMode::Absolute, &3600, &Vec::new(&t.env));
     let cancelled_id = create_test_proposal(&t, &voter);
 
     mint_and_vote(&t, &voter, passed_id, Vote::Yes, 1_000_000);
@@ -784,6 +810,7 @@ fn test_execute_rejected_proposal_reverts() {
         &String::from_str(&env, "Prop"),
         &String::from_str(&env, "desc"),
         &1_000_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -873,6 +900,7 @@ fn test_proposal_data_persists_unchanged() {
         &String::from_str(&t.env, "Persist title"),
         &String::from_str(&t.env, "Persist desc"),
         &250,
+        &QuorumMode::Absolute,
         &1800,
         &Vec::new(&t.env),
     );
@@ -924,6 +952,7 @@ fn test_no_data_lost_between_calls() {
         &String::from_str(&t.env, "P2"),
         &String::from_str(&t.env, "d2"),
         &200,
+        &QuorumMode::Absolute,
         &7200,
         &Vec::new(&t.env),
     );
@@ -1225,6 +1254,7 @@ fn test_vote_at_exact_end_time_reverts() {
         &String::from_str(&t.env, "Test"),
         &String::from_str(&t.env, "desc"),
         &1,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -1349,7 +1379,7 @@ fn test_regression_sec_010_reentrancy() {
     env.storage().set(&symbol_short!("reentrant_token_governance"), &gov_id);
 
     client.initialize(&voter, &token_id, &0_i128, &0_u64, &60_u64, &2_592_000_u64, &false, &0_u64);
-    let id = client.create_proposal(&voter, &String::from_str(&env, "Reentrancy test"), &String::from_str(&env, "desc"), &100, &3600);
+    let id = client.create_proposal(&voter, &String::from_str(&env, "Reentrancy test"), &String::from_str(&env, "desc"), &100, &QuorumMode::Absolute, &3600, &Vec::new(&env));
     client.cast_vote(&voter, &id, &Vote::Yes);
 }
 
@@ -1375,6 +1405,7 @@ fn test_create_proposal_below_min_balance_reverts() {
         &String::from_str(&env, "Spam"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1398,6 +1429,7 @@ fn test_create_proposal_at_min_balance_accepted() {
         &String::from_str(&env, "Valid"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1423,6 +1455,7 @@ fn test_create_proposal_within_cooldown_reverts() {
         &String::from_str(&env, "First"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &7200,
         &Vec::new(&env),
     );
@@ -1432,6 +1465,7 @@ fn test_create_proposal_within_cooldown_reverts() {
         &String::from_str(&env, "Spam"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1452,6 +1486,7 @@ fn test_create_proposal_after_cooldown_accepted() {
         &String::from_str(&env, "First"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &7200,
         &Vec::new(&env),
     );
@@ -1462,6 +1497,7 @@ fn test_create_proposal_after_cooldown_accepted() {
         &String::from_str(&env, "Second"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1540,6 +1576,7 @@ fn test_abstain_votes_count_toward_quorum() {
         &String::from_str(&t.env, "Abstain quorum"),
         &String::from_str(&t.env, "desc"),
         &500_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -1566,6 +1603,7 @@ fn test_abstain_plus_yes_meets_quorum_and_passes() {
         &String::from_str(&t.env, "Mixed quorum"),
         &String::from_str(&t.env, "desc"),
         &1_000_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -1589,6 +1627,7 @@ fn test_yes_alone_below_quorum_rejected() {
         &String::from_str(&t.env, "Below quorum"),
         &String::from_str(&t.env, "desc"),
         &1_000_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -1619,6 +1658,7 @@ fn make_passed_proposal_for_transfer(
         &String::from_str(env, "Transfer test"),
         &String::from_str(env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1666,6 +1706,7 @@ fn test_transfer_admin_old_admin_cannot_cancel() {
         &String::from_str(&t.env, "Cancel test"),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -1724,14 +1765,11 @@ fn test_admin_cannot_vote_own_proposal_when_restricted() {
         &String::from_str(&env, "Admin prop"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
 
-    // B has never proposed — must succeed immediately despite A being in cooldown
-    let id = client.create_proposal(
-        &proposer_b,
-        &String::from_str(&env, "B first"),
     // admin tries to vote on their own proposal — should panic
     client.cast_vote(&admin, &id, &Vote::Yes);
 }
@@ -1753,6 +1791,7 @@ fn test_admin_can_vote_own_proposal_when_not_restricted() {
         &String::from_str(&env, "Admin prop"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1778,6 +1817,7 @@ fn test_non_admin_can_vote_when_admin_restricted() {
         &String::from_str(&env, "User prop"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -1786,7 +1826,10 @@ fn test_non_admin_can_vote_when_admin_restricted() {
         &String::from_str(&env, "Second"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     assert_eq!(client.get_proposal(&id1).state, ProposalState::Active);
     assert_eq!(client.get_proposal(&id2).state, ProposalState::Active);
@@ -1874,6 +1917,7 @@ fn test_create_proposal_reverts_when_paused() {
         &String::from_str(&t.env, "P"),
         &String::from_str(&t.env, "d"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2113,6 +2157,7 @@ fn test_cancel_reverts_on_non_active_proposal() {
         &String::from_str(&env, "Prop"),
         &String::from_str(&env, "desc"),
         &1_000_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2367,6 +2412,7 @@ fn test_initialize_min_balance_enforced() {
         &String::from_str(&env, "Title"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2388,6 +2434,7 @@ fn test_initialize_restrict_admin_vote_enforced() {
         &String::from_str(&env, "Admin prop"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2456,6 +2503,7 @@ fn test_finalise_passes_when_quorum_met_and_yes_wins() {
         &String::from_str(&t.env, "Pass test"),
         &String::from_str(&t.env, "desc"),
         &500_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2475,6 +2523,7 @@ fn test_finalise_rejected_when_quorum_not_met() {
         &String::from_str(&t.env, "Low quorum"),
         &String::from_str(&t.env, "desc"),
         &1_000_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2495,6 +2544,7 @@ fn test_finalise_rejected_on_tie() {
         &String::from_str(&t.env, "Tie"),
         &String::from_str(&t.env, "desc"),
         &200_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2516,6 +2566,7 @@ fn test_finalise_rejected_when_no_wins() {
         &String::from_str(&t.env, "No wins"),
         &String::from_str(&t.env, "desc"),
         &100_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2590,6 +2641,7 @@ fn test_finalise_abstain_counts_toward_quorum_but_not_outcome() {
         &String::from_str(&t.env, "Abstain only"),
         &String::from_str(&t.env, "desc"),
         &300_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2628,6 +2680,7 @@ fn test_full_lifecycle_pass_and_execute() {
         &String::from_str(&env, "Treasury"),
         &String::from_str(&env, "Allocate funds"),
         &500_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2669,6 +2722,7 @@ fn test_full_lifecycle_reject_below_quorum() {
         &String::from_str(&env, "Underfunded"),
         &String::from_str(&env, "desc"),
         &500_000, // quorum higher than available votes
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2696,7 +2750,10 @@ fn test_full_lifecycle_cancel() {
         &String::from_str(&env, "First"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &7200,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     env.ledger().with_mut(|l| l.timestamp += cooldown);
     client.create_proposal(
@@ -2704,7 +2761,10 @@ fn test_full_lifecycle_cancel() {
         &String::from_str(&env, "Second"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &7200,
+    
+        &soroban_sdk::Vec::new(&env),
     );
     // immediately after second — cooldown reset, must be blocked
     client.create_proposal(
@@ -2712,7 +2772,10 @@ fn test_full_lifecycle_cancel() {
         &String::from_str(&env, "Third too soon"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
+    
+        &soroban_sdk::Vec::new(&env),
     );
 }
 
@@ -2726,6 +2789,7 @@ fn test_full_lifecycle_cancel() {
         &String::from_str(&env, "To cancel"),
         &String::from_str(&env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2757,6 +2821,7 @@ fn test_full_lifecycle_multiple_proposals_isolated() {
         &String::from_str(&env, "Prop 1"),
         &String::from_str(&env, "d"),
         &500_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2765,6 +2830,7 @@ fn test_full_lifecycle_multiple_proposals_isolated() {
         &String::from_str(&env, "Prop 2"),
         &String::from_str(&env, "d"),
         &500_000,
+        &QuorumMode::Absolute,
         &7200,
         &Vec::new(&env),
     );
@@ -2814,6 +2880,7 @@ fn test_full_lifecycle_pause_and_unpause() {
         &String::from_str(&env, "Pausable"),
         &String::from_str(&env, "desc"),
         &500_000,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&env),
     );
@@ -2852,6 +2919,7 @@ fn test_title_null_byte_rejected() {
         &String::from_bytes(&t.env, b"bad\x00title"),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2868,6 +2936,7 @@ fn test_title_control_char_rejected() {
         &String::from_bytes(&t.env, b"bad\ntitle"),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2884,6 +2953,7 @@ fn test_title_del_char_rejected() {
         &String::from_bytes(&t.env, b"bad\x7ftitle"),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2900,6 +2970,7 @@ fn test_description_null_byte_rejected() {
         &String::from_str(&t.env, "Valid title"),
         &String::from_bytes(&t.env, b"bad\x00desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2916,6 +2987,7 @@ fn test_description_control_char_rejected() {
         &String::from_str(&t.env, "Valid title"),
         &String::from_bytes(&t.env, b"bad\x09desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2932,6 +3004,7 @@ fn test_title_max_length_accepted() {
         &String::from_str(&t.env, &title_128),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2949,6 +3022,7 @@ fn test_description_max_length_accepted() {
         &String::from_str(&t.env, "Valid title"),
         &String::from_str(&t.env, &desc_1024),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2967,6 +3041,7 @@ fn test_title_too_long_rejected() {
         &String::from_str(&t.env, &title_129),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2984,6 +3059,7 @@ fn test_description_too_long_rejected() {
         &String::from_str(&t.env, "Valid title"),
         &String::from_str(&t.env, &desc_1025),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -2999,6 +3075,7 @@ fn test_title_space_accepted() {
         &String::from_str(&t.env, "Hello World"),
         &String::from_str(&t.env, "desc"),
         &100,
+        &QuorumMode::Absolute,
         &3600,
         &Vec::new(&t.env),
     );
@@ -3207,3 +3284,123 @@ fn test_get_config_before_init_fails() {
     let result = client.try_get_config();
     assert_eq!(result, Err(Ok(ContractError::VotingTokenNotSet)));
 }
+
+// ── SC-012: quorum percentage mode ───────────────────────────────────────────
+
+/// Percentage quorum proposal passes when votes >= (quorum% * total_supply) / 100.
+#[test]
+fn test_percentage_quorum_passes() {
+    // total supply = 10_000_000; quorum = 10% => effective = 1_000_000
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let id = t.client.create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Pct quorum pass"),
+        &String::from_str(&t.env, "desc"),
+        &10, // 10%
+        &QuorumMode::Percentage,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    // mint 1_000_000 tokens (exactly 10% of 10_000_000 supply)
+    mint_and_vote(&t, &voter, id, Vote::Yes, 1_000_000);
+    t.env.ledger().with_mut(|l| l.timestamp += 3601);
+    t.client.finalise(&id);
+    assert_eq!(t.client.get_proposal(&id).state, ProposalState::Passed);
+}
+
+/// Percentage quorum proposal is rejected when votes < (quorum% * total_supply) / 100.
+#[test]
+fn test_percentage_quorum_rejected_insufficient_votes() {
+    // total supply = 10_000_000; quorum = 10% => effective = 1_000_000; votes = 999_999 < threshold
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let id = t.client.create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Pct quorum reject"),
+        &String::from_str(&t.env, "desc"),
+        &10, // 10%
+        &QuorumMode::Percentage,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    mint_and_vote(&t, &voter, id, Vote::Yes, 999_999);
+    t.env.ledger().with_mut(|l| l.timestamp += 3601);
+    t.client.finalise(&id);
+    assert_eq!(t.client.get_proposal(&id).state, ProposalState::Rejected);
+}
+
+/// Absolute quorum backwards-compatibility: existing behaviour unchanged.
+#[test]
+fn test_absolute_quorum_backwards_compat() {
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let id = t.client.create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Absolute quorum"),
+        &String::from_str(&t.env, "desc"),
+        &500,
+        &QuorumMode::Absolute,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    mint_and_vote(&t, &voter, id, Vote::Yes, 500);
+    t.env.ledger().with_mut(|l| l.timestamp += 3601);
+    t.client.finalise(&id);
+    assert_eq!(t.client.get_proposal(&id).state, ProposalState::Passed);
+}
+
+/// Percentage quorum out of range (0) is rejected at creation.
+#[test]
+fn test_percentage_quorum_zero_rejected() {
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let result = t.client.try_create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Bad pct"),
+        &String::from_str(&t.env, "desc"),
+        &0,
+        &QuorumMode::Percentage,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    assert_eq!(result, Err(Ok(ContractError::InvalidQuorumPercentage)));
+}
+
+/// Percentage quorum out of range (101) is rejected at creation.
+#[test]
+fn test_percentage_quorum_over_100_rejected() {
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let result = t.client.try_create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Bad pct 101"),
+        &String::from_str(&t.env, "desc"),
+        &101,
+        &QuorumMode::Percentage,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    assert_eq!(result, Err(Ok(ContractError::InvalidQuorumPercentage)));
+}
+
+/// Proposal stores quorum_mode field correctly.
+#[test]
+fn test_proposal_stores_quorum_mode() {
+    let t = setup_env();
+    let voter = Address::generate(&t.env);
+    let id = t.client.create_proposal(
+        &voter,
+        &String::from_str(&t.env, "Mode check"),
+        &String::from_str(&t.env, "desc"),
+        &20,
+        &QuorumMode::Percentage,
+        &3600,
+        &Vec::new(&t.env),
+    );
+    let p = t.client.get_proposal(&id);
+    assert_eq!(p.quorum, 20);
+    assert_eq!(p.quorum_mode, QuorumMode::Percentage);
+}
+
+// ── end SC-012 ────────────────────────────────────────────────────────────────
